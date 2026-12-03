@@ -1,33 +1,69 @@
 #include "square.h"
 
+#include <cmath>
+#include <functional>
+#include <iomanip>
+
 
 Plane::Plane (const std::vector<std::vector<char>>& data, const int w, const int h) {
     this -> w = w;
     this -> h = h;
     squares = 0;
-
-    for (int x = 0; x < w; x++) {
-        for (int y = 0; y < h; y++) {
-            if (data[x][y] == '#') points.emplace_back(x, y);
+    pointTable.resize(h);
+    for (int y = 0; y < h; y++) {
+         for (int x = 0; x < w; x++) {
+             if (data[x][y] == '#') {
+                 points.emplace_back(y, x);
+                 pointTable[y].emplace_back(y, x);
+             }
         }
     }
+
+#ifdef DEBUG
+    cout << "> file loaded into class" << endl;
+    cout << "> Points: " << points.size() << endl;
+#endif
+
+    const int maxLength = (w < h ? w : h);
+    const int maxRotation = maxLength;
+
+#ifdef DEBUG
+    cout << "> Max rotation: " << maxRotation << endl;
+#endif
 
     for (Point &p : points) {
-        edges.emplace_back(p.getX(), p.getY());
+
+
+        const int x = p.getX(), y = p.getY();
+        for (int r = 0; r < maxRotation; r++)
+            for (int l = 1; l < maxLength; l++) {
+                bool valid = false;
+                Edge e = {x, y, r, l};
+                if (const Point *foundA = findPoint(x+l, y+r)) {
+                    if (const Point *foundB = findPoint(x-r, y+l)) {
+                        e.setPoint(RIGHT, foundA);
+                        e.setPoint(DOWN, foundB);
+                        valid = true;
+                    }
+                }
+
+                if (const Point *foundA = findPoint(x-l, y-r)) {
+                    if (const Point *foundB = findPoint(x+r, y-l)) {
+                        e.setPoint(LEFT, foundA);
+                        e.setPoint(UP, foundB);
+                        valid = true;
+                    }
+                }
+
+                if (valid)
+                    edges.push_back(e);
+            }
     }
 
-    for (Edge &e : edges) {
-        for (Point &p : points) {
-            if (e.getX() == p.getX()) {
-                if (e.getY() > p.getY()) e.addPointU(p);
-                else if (e.getY() < p.getY()) e.addPointD(p);
-            }
-            if (e.getY() == p.getY()) {
-                if (e.getX() > p.getX()) e.addPointL(p);
-                else if (e.getX() < p.getX()) e.addPointR(p);
-            }
-        }
-    }
+#ifdef DEBUG
+    cout << "> Edges found: " << edges.size() << endl << endl;
+#endif
+
 
     countSquares();
 }
@@ -35,56 +71,51 @@ Plane::Plane (const std::vector<std::vector<char>>& data, const int w, const int
 void Plane::countSquares() {
     for (const Edge& eb : edges) {
         for (const Edge& ee : edges) {
-            if (eb.getPoint() == ee.getPoint() || eb > ee || eb / ee) continue;
-            if (eb == ee) {
-                if (eb^ee) squares++;
+            if (eb.getPosition() == ee.getPosition() || eb > ee || eb / ee) continue;
+            if (eb && ee) {
+                squares++;
             }
         }
     }
 }
 
-void Edge::addPointU(const Point p) { pointsU.push_back(p); }
-void Edge::addPointD(const Point p) { pointsD.push_back(p); }
-void Edge::addPointL(const Point p) { pointsL.push_back(p); }
-void Edge::addPointR(const Point p) { pointsR.push_back(p); }
-
-bool Edge::operator==(const Edge &e) const {
-    bool result = false;
-    for (Point pb : pointsD) {
-        for (Point pe : e.pointsL) {
-            if (pb == pe && pb^pe) {
-                result = true;
-                break;
-            }
-            if (result) break;
-        }
+const Point *Plane::findPoint(const int x, const int y) const {
+    if (x < 0 || x >= w || y < 0 || y >= h)
+        return nullptr;
+    for (const Point &p : pointTable[x]) {
+        if (p.getY() < y) continue;
+        if (p.getY() > y) return nullptr;
+        if (p.getX() == x && p.getY() == y) return &p;
     }
-    if (result) {
-        result = false;
-        for (Point pb : pointsR) {
-            for (Point pe : e.pointsU) {
-                if (pb == pe && pb^pe) {
-                    result = true;
-                    break;
-                }
-                if (result) break;
-            }
-        }
-    }
+    return nullptr;
+}
 
-    return result;
+void Edge::setPoint(const DIRECTION dir, const Point *point) { points[dir] = point; }
+
+bool Edge::isValid() const {
+    return (points[UP] && points[LEFT]) || (points[DOWN] && points[RIGHT]);
+}
+
+bool Edge::operator&&(const Edge &e) const {
+    if (rotation != e.getRotation() || length != e.getLength()) return false;
+    if (getPoint(RIGHT) == nullptr || getPoint(DOWN) == nullptr) return false;
+    return getPoint(RIGHT) == e.getPoint(UP) && getPoint(DOWN) == e.getPoint(LEFT);
 }
 
 bool Edge::operator>(const Edge &e) const {
-    return (x > e.getX() || y > e.getY());
+    return (x > e.getX() + rotation || y > e.getY() - rotation);
+}
+bool Edge::operator<(const Edge &e) const {
+    return (x < e.getX() - rotation || y < e.getY() + rotation);
 }
 
 bool Edge::operator^(const Edge &e) const {
-    return this->getPoint()^e.getPoint();
+    bool isSquare =  this->getPosition()^e.getPosition().offsetU(rotation).offsetR(rotation);
+    return isSquare;
 }
 
 bool Edge::operator/(const Edge &e) const {
-    if (getX() == e.getX() || getY() == e.getY()) return true;
+    if (getX() == e.getX() + rotation || getY() == e.getY() - rotation) return true;
     return false;
 }
 

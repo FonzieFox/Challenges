@@ -9,16 +9,15 @@ using namespace std;
 long process(const string& filename);
 
 
-
 int main() {
     const string filename = "Input.txt";
 
     long result;
 
-    if (constexpr bool TEST = false) {
+    if (TEST) {
         int testNr = 1;
         while (true) {
-            string testFilename = "t";
+            string testFilename = "r";
             testFilename += to_string(testNr);
             ifstream fin(testFilename + filename);
 
@@ -32,12 +31,9 @@ int main() {
             testNr++;
         }
     } else {
-
-
         result = process(filename);
 
-
-        cout << result << endl;
+        cout << "result: " << result << endl;
     }
 
 
@@ -65,14 +61,26 @@ long process(const string& filename) {
     fin.clear();
     fin.seekg (0, ios::beg);
 
-    std::vector<std::vector<char>> data(cols, std::vector<char>(rows));
+#ifdef DEBUG
+    cout << "> dimensions: " << rows << " : " << cols << endl;
+#endif
+
+    std::vector<std::vector<char>> data(rows, std::vector<char>(cols));
     for (int cRow = 0; cRow < rows; cRow++) {
         for (int cCol = 0; cCol < cols; cCol++) {
-            fin >> data[cCol][cRow];
+            fin >> data[cRow][cCol];
         }
     }
+
+#ifdef DEBUG
+    cout << "> loaded file" << endl;
+#endif
+
     const Plane plane(data, rows, cols);
 
+#ifdef DEBUG
+    cout << "> done" << endl;
+#endif
 
     fin.close();
     return plane.getSquares();
