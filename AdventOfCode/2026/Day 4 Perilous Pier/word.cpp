@@ -4,10 +4,12 @@
 
 
 Dictionary::Dictionary(const vector<string>& wordTable) {
+    string wordsJoin;
     for (const string& word : wordTable) {
-        Word newWord(word);
-        words.push_back(newWord);
+        wordsJoin += word;
     }
+    const Word newWord(wordsJoin);
+    words.push_back(newWord);
 }
 
 int Dictionary::getTotalCost() const {

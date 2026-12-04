@@ -20,7 +20,10 @@ public:
     Word(const string &word);
 
     int getCost() const { return cost; }
+    void setCost(const int cost) { this->cost = cost; };
+    int getLength() const { return length; }
     bool costEfficient(int shift) const;
+    void concatenate(const string& word) { this->word += word; }
 
 };
 
