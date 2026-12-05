@@ -5,7 +5,7 @@
 
 #include "Microwave.h"
 
-constexpr bool TEST = false;
+constexpr bool TEST = true;
 
 using namespace std;
 
@@ -88,9 +88,19 @@ long process(const string& filename) {
             }
         }
     }
+    bool results[999];
     for (vector<string>& dataRow : input) {
         const Microwave btns(dataRow);
-        result += btns.getNumber();
+        cout << btns.getNumber() << ": ";
+        for (string& btn : dataRow) {
+            cout << btn;
+        }
+        cout << endl;
+        results[btns.getNumber()] = true;
+    }
+
+    for (int i = 0; i < 999; i++) {
+        if (results[i] == true) result += i;
     }
 
 #ifdef DEBUG
