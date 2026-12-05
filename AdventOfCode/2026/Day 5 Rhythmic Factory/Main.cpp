@@ -70,7 +70,7 @@ long process(const string& filename) {
     ////
     int result = 0;
     vector<vector<string>> input;
-    for (int i = 0; i < data.size(); i++) {
+    for (int i = 6; i < data.size(); i++) {
         vector<string> inRow;
         inRow.push_back(data[i]);
         input.push_back(inRow);
@@ -88,18 +88,21 @@ long process(const string& filename) {
             }
         }
     }
-    bool results[999];
+    bool results[9999];
+    for (int i = 0; i < 9999; i++) results[i] = false;
     for (vector<string>& dataRow : input) {
         const Microwave btns(dataRow);
-        cout << btns.getNumber() << ": ";
-        for (string& btn : dataRow) {
-            cout << btn;
+        if (btns.getNumber() != 0) {
+            cout << btns.getNumber() << ": ";
+            for (string& btn : dataRow) {
+                cout << btn;
+            }
+            cout << endl;
+            results[btns.getNumber()] = true;
         }
-        cout << endl;
-        results[btns.getNumber()] = true;
     }
 
-    for (int i = 0; i < 999; i++) {
+    for (int i = 0; i < 9999; i++) {
         if (results[i] == true) result += i;
     }
 

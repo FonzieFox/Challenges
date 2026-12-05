@@ -17,14 +17,17 @@ Microwave::Microwave(const vector<string>& btns) {
 void Microwave::process() {
     stringstream vout;
     for (unsigned int i = 0; i < btns.size(); i++) {
-        char operation = btns[i][0];
-        switch (operation) {
+        int oldNumber = number;
+        switch (btns[i][0]) {
         case 'b':
             bcksp();
             break;
         case 'o':
             vout << oct << number;
             number = stoi(vout.str());
+            vout.clear();
+            vout.flush();
+            vout.seekp(0);
             break;
         case '*':
             number *= stoi(btns[i].substr(1, btns[i].length()-1));
@@ -40,6 +43,7 @@ void Microwave::process() {
                 number += stoi(btns[i]);
             }
         }
+        if (to_string(number).length() > 4) number = oldNumber;
     }
 }
 
