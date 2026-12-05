@@ -2,15 +2,15 @@
 #include <fstream>
 #include <vector>
 #include <string>
+#include <algorithm>
 
 #include "Microwave.h"
-#include "Kalkulator.h";
 
-constexpr bool TEST = true;
+constexpr bool TEST = false;
 
 using namespace std;
 
-long process(const string& filename);
+long processBtns(const string& filename);
 
 
 int main() {
@@ -23,19 +23,16 @@ int main() {
         while (true) {
             string testFilename = "t";
             testFilename += to_string(testNr);
-            ifstream fin(testFilename + filename);
-
-            result = process(testFilename + filename);
+            testFilename += filename;
+            result = processBtns(testFilename);
             if (result == -1) break;
-
-            fin.close();
 
             cout << "test " << testNr << ": " << result << endl;
 
             testNr++;
         }
     } else {
-        result = process(filename);
+        result = processBtns(filename);
 
         cout << "result: " << result << endl;
     }
@@ -44,7 +41,7 @@ int main() {
     return 0;
 }
 
-long process(const string& filename) {
+long processBtns(const string& filename) {
     int rows = 0;
 
     ifstream fin(filename);
@@ -61,7 +58,7 @@ long process(const string& filename) {
 
     vector<string> data;
     while (fin >> word) {
-        data.push_back(word);
+        data.push_back(word.substr(1, word.length()-2));
     }
 
 #ifdef DEBUG
@@ -70,37 +67,31 @@ long process(const string& filename) {
 
     ////
     int result = 0;
-    Liczba input(0, static_cast<unsigned char>(data.size()));
-
-    bool results[UINT_MAX];
-    for (int i = 0; i < UINT_MAX; i++) results[i] = false;
-
-    for (unsigned int i = 6; i < UINT_MAX; i++) {
-        vector<string> dataRow;
-        input[0]++;
-        for (int j = 0; j < input.size(); j++)
-            if (input[j] >= data.size()) {
-                if (j+1 < input.size()) {
-                    input.push_back(0);
-                    input[j]=0;
-                } else {
-                    input[j]++;
+    vector<int> results;
+    results.push_back(0);
+    while (true) {
+        bool anyChange = false;
+        int found = 0;
+        for (string& btn : data) {
+            vector<int> temp;
+            for (int number : results) {
+                int returned = Microwave::processBtn(number, btn);
+                temp.push_back(returned);
+            }
+            for (int t : temp) {
+                if (find(results.begin(), results.end(), t) == results.end()) {
+                    results.push_back(t);
+                    found++;
+                    anyChange = true;
                 }
             }
-
-        const Microwave btns({dataRow});
-        if (btns.getNumber() != 0) {
-            cout << btns.getNumber() << ": ";
-            for (string& btn : dataRow) {
-                cout << btn;
-            }
-            cout << endl;
-            results[btns.getNumber()] = true;
         }
+        cout << "found: " << found << " | current numbers: " << results.size() << endl;
+        if (!anyChange) break;
     }
 
-    for (int i = 0; i < 9999; i++) {
-        if (results[i] == true) result += i;
+    for (const int i : results) {
+        result += i;
     }
 
 #ifdef DEBUG

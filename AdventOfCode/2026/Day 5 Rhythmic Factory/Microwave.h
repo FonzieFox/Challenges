@@ -21,8 +21,9 @@ public:
     Microwave(const vector<string>& btns);
 
     void process();
-    void bcksp();
-    void replace(int from, int to);
+    static int processBtn(int number, const string& btn);
+    static int bcksp(int number);
+    static int replace(int number, int from, int to);
 
     int getNumber() const { return number; }
 

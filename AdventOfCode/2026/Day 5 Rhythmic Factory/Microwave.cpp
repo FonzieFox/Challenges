@@ -15,12 +15,17 @@ Microwave::Microwave(const vector<string>& btns) {
 }
 
 void Microwave::process() {
+    for (const auto & btn : btns)
+        processBtn(number, btn);
+}
+
+int Microwave::processBtn(int number,const string& btn) {
     stringstream vout;
-    for (unsigned int i = 0; i < btns.size(); i++) {
-        int oldNumber = number;
-        switch (btns[i][0]) {
+
+    const int oldNumber = number;
+    switch (btn[0]) {
         case 'b':
-            bcksp();
+            number = bcksp(number);
             break;
         case 'o':
             vout << oct << number;
@@ -30,27 +35,28 @@ void Microwave::process() {
             vout.seekp(0);
             break;
         case '*':
-            number *= stoi(btns[i].substr(1, btns[i].length()-1));
+            number *= stoi(btn.substr(1, btn.length()-1));
             break;
         case '/':
-            number /= stoi(btns[i].substr(1, btns[i].length()-1));
+            number /= stoi(btn.substr(1, btn.length()-1));
             break;
         default:
-            if (btns[i][1] == '-') {
-                replace(btns[i][0], btns[i][3]);
+            if (btn[1] == '-') {
+                number = replace(number, btn[0], btn[3]);
             } else {
                 number *= 10;
-                number += stoi(btns[i]);
+                number += stoi(btn);
             }
-        }
-        if (to_string(number).length() > 4) number = oldNumber;
     }
+    if (to_string(number).length() > 4) number = oldNumber;
+    return number;
 }
 
-void Microwave::bcksp() {
-    number/=10;
+int Microwave::bcksp(const int number) {
+    return number/10;
 }
-void Microwave::replace(const int from, const int to) {
+
+int Microwave::replace(int number, const int from, const int to) {
     const char a = static_cast<char>(from);
     const char b = static_cast<char>(to);
     string strNumber = to_string(number);
@@ -58,4 +64,5 @@ void Microwave::replace(const int from, const int to) {
         if (strNumber[i] == a)
             strNumber[i] = b;
     number = stoi(strNumber);
+    return number;
 }
