@@ -4,6 +4,7 @@
 #include <string>
 
 #include "Microwave.h"
+#include "Kalkulator.h";
 
 constexpr bool TEST = true;
 
@@ -69,29 +70,25 @@ long process(const string& filename) {
 
     ////
     int result = 0;
-    vector<vector<string>> input;
-    for (int i = 6; i < data.size(); i++) {
-        vector<string> inRow;
-        inRow.push_back(data[i]);
-        input.push_back(inRow);
-        for (int j = 0; j < data.size(); j++) {
-            inRow.clear();
-            inRow.push_back(data[i]);
-            inRow.push_back(data[j]);
-            input.push_back(inRow);
-            for (int k = 0; k < data.size(); k++) {
-                inRow.clear();
-                inRow.push_back(data[i]);
-                inRow.push_back(data[j]);
-                inRow.push_back(data[k]);
-                input.push_back(inRow);
+    Liczba input(0, static_cast<unsigned char>(data.size()));
+
+    bool results[UINT_MAX];
+    for (int i = 0; i < UINT_MAX; i++) results[i] = false;
+
+    for (unsigned int i = 6; i < UINT_MAX; i++) {
+        vector<string> dataRow;
+        input[0]++;
+        for (int j = 0; j < input.size(); j++)
+            if (input[j] >= data.size()) {
+                if (j+1 < input.size()) {
+                    input.push_back(0);
+                    input[j]=0;
+                } else {
+                    input[j]++;
+                }
             }
-        }
-    }
-    bool results[9999];
-    for (int i = 0; i < 9999; i++) results[i] = false;
-    for (vector<string>& dataRow : input) {
-        const Microwave btns(dataRow);
+
+        const Microwave btns({dataRow});
         if (btns.getNumber() != 0) {
             cout << btns.getNumber() << ": ";
             for (string& btn : dataRow) {
