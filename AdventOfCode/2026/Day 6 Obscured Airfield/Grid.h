@@ -47,10 +47,13 @@ public:
 
     void fixConnections();
     void createGrid();
+    void rotate();
 
     void add(const Cell& cell) { cells.push_back(cell); }
     int getCenter() const { return grid[grid.size()/2][grid.size()/2]->value(); };
     static bool areConnected(const Cell* cell1, const Cell* cell2);
+    vector<int> findID(int id) const;
+    int getValue(const int x, const int y) const { return grid[x-10][y-20]->value(); }
 };
 
 

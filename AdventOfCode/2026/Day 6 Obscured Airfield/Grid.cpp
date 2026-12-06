@@ -100,3 +100,27 @@ bool Grid::areConnected(const Cell* cell1, const Cell* cell2) {
     }
     return false;
 }
+
+vector<int> Grid::findID(const int id) const {
+    const int wallSize = sqrt(cells.size());
+    for (int i = 0; i < wallSize; i++) {
+        for (int j = 0; j < wallSize; j++) {
+            if (grid[i][j]->value() == id) return {i+20, j+26};
+        }
+    }
+    return {-1};
+}
+
+void Grid::rotate() {
+    const int wallSize = sqrt(cells.size());
+    vector<vector<Cell*>> newCells;
+    newCells.resize(wallSize);
+    for (int i = 0; i < wallSize; i++) newCells[i].resize(wallSize);
+
+    for (int i = 0; i < wallSize; i++) {
+        for (int j = 0; j < wallSize; j++) {
+            newCells[i][j] = grid[wallSize-1-j][i];
+        }
+    }
+    grid = newCells;
+}

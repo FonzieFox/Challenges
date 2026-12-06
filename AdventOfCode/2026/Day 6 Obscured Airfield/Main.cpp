@@ -71,9 +71,34 @@ long process(const string& filename) {
 
     grid.fixConnections();
     grid.createGrid();
+    grid.rotate();
+
+        result = 0;
+     vector<int> coord = grid.findID(2026);
+     //result = grid.getValue(12, 20);
+     cout << coord[0] << "," << coord[1] << " result: " << result << endl;
+
+    coord = grid.findID(2);
+    //result = grid.getValue(12, 21);
+    cout << coord[0] << "," << coord[1] << " result: " << result << endl;
+
+    coord = grid.findID(3);
+    //result = grid.getValue(12, 22);
+    cout << coord[0] << "," << coord[1] << " result: " << result << endl;
+
+    // grid.rotate();
+    //
+    // coord = grid.findID(7);
+    // result = grid.getValue(11, 20);
+    // cout << coord[0] << "," << coord[1] << " result: " << result << endl;
+    //
+    // grid.rotate();
+    //
+    // coord = grid.findID(7);
+    // result = grid.getValue(11, 20);
+    // cout << coord[0] << "," << coord[1] << " result: " << result << endl;
 
 
-    result = grid.getCenter();
 
 #ifdef DEBUG
     cout << "> done" << endl;
