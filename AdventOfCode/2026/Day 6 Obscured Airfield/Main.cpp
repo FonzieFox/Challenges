@@ -7,7 +7,7 @@
 #include "Grid.h"
 
 
-constexpr bool TEST = true;
+constexpr bool TEST = false;
 
 using namespace std;
 
@@ -82,3 +82,4 @@ long process(const string& filename) {
     fin.close();
     return result;
 }
+

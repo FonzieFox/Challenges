@@ -16,19 +16,18 @@ void Grid::fixConnections() {
     bool anyChange = true;
     while (anyChange) {
         anyChange = false;
-        for (Cell& cell : cells) {
+        for (Cell& cell : cells)
             for (Cell& search : cells) {
                 if (&cell == &search) continue;
-                for (int num : search.getUnordered()) {
-                    if (cell.value() == num)
-                        vector<int> cellValues = cell.getUnordered();
-                        if (find(cellValues.begin(), cellValues.end(), num) == cell.getUnordered().end()) {
-                            cell.pushValue(num);
-                            anyChange = true;
+                vector<int> searchValues = search.getUnordered();
+                if (find(searchValues.begin(), searchValues.end(), cell.value()) != searchValues.end()) {
+                    vector<int> cellValues = cell.getUnordered();
+                    if (find(cellValues.begin(), cellValues.end(), search.value()) == cellValues.end()) {
+                        cell.pushValue(search.value());
+                        anyChange = true;
                     }
                 }
             }
-        }
     }
 
 }
@@ -37,18 +36,18 @@ void Grid::createGrid() {
 
     const int wallSize = sqrt(cells.size());
     grid.resize(wallSize);
-    for (vector<Cell*> row : grid) row.resize(wallSize);
+    for (int i = 0; i < wallSize; i++)
+        grid[i].resize(wallSize);
+
 
     // SETTING CORNERS
     vector<Cell*> cornerCells;
-    bool anyChange = true;
-    for (int corner = 1; corner <=4; corner++) {
-        for (Cell& cell : cells) {
-            if (!cell.isUsed() && cell.getUnordered().size() == 3) {
-                cornerCells.push_back(&cell);
-                cell.use();
-            }
+    for (Cell& cell : cells) {
+        if (!cell.isUsed() && cell.getUnordered().size() == 3) {
+            cornerCells.push_back(&cell);
+            cell.use();
         }
+        if (cornerCells.size() == 4) break;
     }
     for (Cell* cell : cornerCells) cell->unuse();
     cornerCells[0]->setValue(RIGHT, cornerCells[0]->getUnordered()[1]);
@@ -57,67 +56,47 @@ void Grid::createGrid() {
     grid[0][0] = cornerCells[0];
 
     // TOP/LEFT SETTING WALLS
-    Cell* chainWallPiece[2] = {cornerCells[0], cornerCells[0]};
-    char done = 0;
-    while (done < 3) {
-        done = false;
+    int colIndex = 1 , rowIndex = 1;
+    while (rowIndex < wallSize || colIndex < wallSize) {
         for (Cell& cell : cells) {
-            if (cell.getUnordered().size() != 4 || cell.isUsed()) continue;
-            for (const int num : cell.getUnordered()) {
-                if (done != 1 && num == chainWallPiece[0]->getValue(RIGHT)) {
-                    cell.setValue(LEFT, num);
-                    cell.use();
-                    chainWallPiece[0] = &cell;
-                    if (find(cornerCells.begin(), cornerCells.end(), chainWallPiece[0]) == cornerCells.end()) {
-                        chainWallPiece[0]->use();
-                        grid[0][wallSize] = chainWallPiece[0];
-                        done++;
-                        break;
-                    }
-                } else if (done != 2 && num == chainWallPiece[1]->getValue(DOWN)) {
-                    cell.setValue(UP, num);
-                    cell.use();
-                    chainWallPiece[1] = &cell;
-                    if (find(cornerCells.begin(), cornerCells.end(), chainWallPiece[1]) == cornerCells.end()) {
-                        chainWallPiece[1]->use();
-                        grid[wallSize][0] = chainWallPiece[1];
-                        done=+2;
-                    }
-                }
+            if (cell.getUnordered().size() > 4 || cell.isUsed()) continue;
+            if (colIndex < wallSize && areConnected(&cell, grid[colIndex-1][0])) {
+                grid[colIndex][0] = &cell;
+                cell.use();
+                colIndex++;
+            } else if (rowIndex < wallSize && areConnected(&cell, grid[0][rowIndex-1])) {
+                grid[0][rowIndex] = &cell;
+                cell.use();
+                rowIndex++;
             }
-            if (done == 3) break;
         }
     }
 
     // FILLING THE BOARD
-    while (*chainWallPiece != grid[wallSize][wallSize]) {
-        for (int i = 1; i < wallSize; i++) {
-            for (int j = 1; j < wallSize; j++) {
-                chainWallPiece[0] = grid[i-1][j];
-                chainWallPiece[1] = grid[i][j-1];
-
-                for (Cell& cell : cells) {
-                    if (cell.getUnordered().size() != 4 || cell.isUsed()) continue;
-                    for (const int num : cell.getUnordered()) {
-                        if (done != 1 && num == chainWallPiece[0]->getValue(RIGHT)) {
-                            cell.setValue(LEFT, num);
-                            cell.use();
-                            chainWallPiece[0] = &cell;
-                            done++;
-                        } else if (done != 2 && num == chainWallPiece[1]->getValue(DOWN)) {
-                            cell.setValue(UP, num);
-                            cell.use();
-                            chainWallPiece[1] = &cell;
-                            done=+2;
-                        }
-                    }
-                    if (done == 3) break;
-                }
-
+    colIndex = 1 , rowIndex = 1;
+    while (rowIndex < wallSize) {
+        for (Cell& cell : cells) {
+            if (cell.isUsed()) continue;
+            if (colIndex < wallSize && areConnected(&cell, grid[colIndex-1][rowIndex]) && areConnected(&cell, grid[colIndex][rowIndex-1])) {
+                grid[colIndex][rowIndex] = &cell;
+                cell.use();
+                colIndex++;
+            }
+            if (colIndex == wallSize) {
+                rowIndex++;
+                colIndex = 1;
             }
         }
-
-
     }
+}
 
+bool Grid::areConnected(const Cell* cell1, const Cell* cell2) {
+    if (cell1 == cell2) return false;
+    vector<int> searchValues = cell2->getUnordered();
+    if (find(searchValues.begin(), searchValues.end(), cell1->value()) != searchValues.end()) {
+        vector<int> cellValues = cell1->getUnordered();
+        if (find(cellValues.begin(), cellValues.end(), cell2->value()) != cellValues.end())
+            return true;
+    }
+    return false;
 }

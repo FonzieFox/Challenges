@@ -49,9 +49,8 @@ public:
     void createGrid();
 
     void add(const Cell& cell) { cells.push_back(cell); }
-    vector<Cell>* findConnecting(int a, int b);
-    int getCenter() const { return grid[grid.size()/2 + (grid.size()/2)%2][grid.size()/2 + (grid.size()/2)%2]->value(); };
-
+    int getCenter() const { return grid[grid.size()/2][grid.size()/2]->value(); };
+    static bool areConnected(const Cell* cell1, const Cell* cell2);
 };
 
 
