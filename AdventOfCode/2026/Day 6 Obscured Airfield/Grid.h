@@ -27,7 +27,7 @@ class Cell {
     Cell(const vector<int>& values) { unorderedValues = values; };
 
     void pushValue(const int val) {unorderedValues.push_back(val); };
-    int value() const { return values[CENTER]; };
+    int value() const { return unorderedValues[CENTER]; };
     int getValue(const direction dir) const { return values[dir]; };
     void setValue(const direction dir, const int value) { values[dir] = value; };
     int* get() { return values; };
@@ -50,7 +50,7 @@ public:
 
     void add(const Cell& cell) { cells.push_back(cell); }
     vector<Cell>* findConnecting(int a, int b);
-    int getCenter() const { return grid[grid.size()/2 + (grid.size()/2)%2][grid.size()/2 + (grid.size()/2)%2].value(); };
+    int getCenter() const { return grid[grid.size()/2 + (grid.size()/2)%2][grid.size()/2 + (grid.size()/2)%2]->value(); };
 
 };
 

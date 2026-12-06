@@ -70,9 +70,10 @@ long process(const string& filename) {
     Grid grid(data);
 
     grid.fixConnections();
+    grid.createGrid();
 
 
-    result = 1;//grid.getCenter();
+    result = grid.getCenter();
 
 #ifdef DEBUG
     cout << "> done" << endl;

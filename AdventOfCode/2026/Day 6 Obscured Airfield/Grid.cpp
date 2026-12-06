@@ -3,7 +3,7 @@
 void Grid::fixConnections() {
     vector<int> cores;
     vector<int> connections;
-    for (const Cell& cell : cells) {
+    for (Cell& cell : cells) {
         cores.push_back(cell.value());
         for (const int num : cell.getUnordered())
             if (find(connections.begin(), connections.end(), num) == connections.end())
@@ -16,12 +16,15 @@ void Grid::fixConnections() {
     bool anyChange = true;
     while (anyChange) {
         anyChange = false;
-        for (const Cell& cell : cells) {
-            for (Cell search : cells) {
-                for (int num : cell.getUnordered()) {
-                    if (find(search.getUnordered().begin(), search.getUnordered().end(), num) == search.getUnordered().end()) {
-                        search.pushValue(num);
-                        anyChange = true;
+        for (Cell& cell : cells) {
+            for (Cell& search : cells) {
+                if (&cell == &search) continue;
+                for (int num : search.getUnordered()) {
+                    if (cell.value() == num)
+                        vector<int> cellValues = cell.getUnordered();
+                        if (find(cellValues.begin(), cellValues.end(), num) == cell.getUnordered().end()) {
+                            cell.pushValue(num);
+                            anyChange = true;
                     }
                 }
             }
@@ -88,7 +91,31 @@ void Grid::createGrid() {
 
     // FILLING THE BOARD
     while (*chainWallPiece != grid[wallSize][wallSize]) {
+        for (int i = 1; i < wallSize; i++) {
+            for (int j = 1; j < wallSize; j++) {
+                chainWallPiece[0] = grid[i-1][j];
+                chainWallPiece[1] = grid[i][j-1];
 
+                for (Cell& cell : cells) {
+                    if (cell.getUnordered().size() != 4 || cell.isUsed()) continue;
+                    for (const int num : cell.getUnordered()) {
+                        if (done != 1 && num == chainWallPiece[0]->getValue(RIGHT)) {
+                            cell.setValue(LEFT, num);
+                            cell.use();
+                            chainWallPiece[0] = &cell;
+                            done++;
+                        } else if (done != 2 && num == chainWallPiece[1]->getValue(DOWN)) {
+                            cell.setValue(UP, num);
+                            cell.use();
+                            chainWallPiece[1] = &cell;
+                            done=+2;
+                        }
+                    }
+                    if (done == 3) break;
+                }
+
+            }
+        }
 
 
     }
