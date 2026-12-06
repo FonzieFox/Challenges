@@ -1,0 +1,83 @@
+#include <cstring>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <vector>
+
+#include "Grid.h"
+
+
+constexpr bool TEST = true;
+
+using namespace std;
+
+long process(const string& filename);
+
+
+int main() {
+    const string filename = "Input.txt";
+
+    long result;
+
+    if (TEST) {
+        int testNr = 1;
+        while (true) {
+            string testFilename = "t";
+            testFilename += to_string(testNr);
+            testFilename += filename;
+            result = process(testFilename);
+            if (result == -1) break;
+
+            cout << "test " << testNr << ": " << result << endl;
+
+            testNr++;
+        }
+    } else {
+        result = process(filename);
+
+        cout << "result: " << result << endl;
+    }
+
+
+    return 0;
+}
+
+long process(const string& filename) {
+    int result;
+
+    ifstream fin(filename);
+    if (!fin) return -1;
+
+#ifdef DEBUG
+    cout << "> words: " << rows << endl;
+#endif
+
+    string line;
+    vector<Cell> data;
+    while (fin >> line) {
+        Cell cell;
+        cell.pushValue(strtol(strtok(line.data(), "-"), nullptr, 10));
+        while (const int value = strtol(strtok(nullptr, ","), nullptr, 10))
+            cell.pushValue(value);
+        data.push_back(cell);
+    }
+
+#ifdef DEBUG
+    cout << "> loaded file" << endl;
+#endif
+
+    ////
+    Grid grid(data);
+
+    grid.fixConnections();
+
+
+    result = 1;//grid.getCenter();
+
+#ifdef DEBUG
+    cout << "> done" << endl;
+#endif
+
+    fin.close();
+    return result;
+}
