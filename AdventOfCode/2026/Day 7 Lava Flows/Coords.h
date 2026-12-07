@@ -4,7 +4,6 @@
 #include <string>
 #include <utility>
 #include <variant>
-#include <vector>
 #include <map>
 
 using namespace std;
@@ -27,24 +26,19 @@ class Coords {
 
     using CoordType = variant<
         MiddleCoord,
-        RelativeCoord
+        RelativeCoord,
+        Position
     >;
 
-    map<string, CoordType> unknownCoords;
-    map<string, Position> knownCoords;
+    map<string, CoordType> items;
     string searchedId;
 
     public:
     Coords(string id) : searchedId(std::move(id)) {};
 
-    void process();
-
-    void addUnknownMiddle(const string& id, const string &relativeId1, const string &relativeId2);
-    void addUnknownRelative(const string& id, int x, int y, const string &relativeId);
+    void addMiddle(const string& id, const string &relativeId1, const string &relativeId2);
+    void addRelative(const string& id, int x, int y, const string &relativeId);
     void addKnown(const string& id, int x, int y);
-    void moveToKnown(const string& id, int x, int y);
-
-    bool isCoordKnown(const string& id) const;
 
     Position getCoords(const string& id);
 

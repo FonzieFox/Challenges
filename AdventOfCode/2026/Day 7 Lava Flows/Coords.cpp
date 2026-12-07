@@ -2,57 +2,29 @@
 
 #include <ranges>
 
-void Coords::addUnknownMiddle(const string& id, const string &relativeId1, const string &relativeId2) {
-        unknownCoords[id] = MiddleCoord{relativeId1, relativeId2};
+void Coords::addMiddle(const string& id, const string &relativeId1, const string &relativeId2) {
+        items[id] = MiddleCoord{relativeId1, relativeId2};
 }
 
-void Coords::addUnknownRelative(const string& id, const int x, const int y, const string &relativeId) {
-        unknownCoords[id] = RelativeCoord{x, y, relativeId};
+void Coords::addRelative(const string& id, const int x, const int y, const string &relativeId) {
+        items[id] = RelativeCoord{x, y, relativeId};
 }
 
 void Coords::addKnown(const string& id, const int x, const int y) {
-        knownCoords[id] = Position{x, y};
-}
-
-void Coords::moveToKnown(const string& id, const int x, const int y) {
-        unknownCoords.erase(id);
-        knownCoords[id] = Position{x, y};
-}
-
-bool Coords::isCoordKnown(const string& id) const {
-        return knownCoords.contains(id);
-}
-
-
-void Coords::process() {
-        while (!unknownCoords.empty()) {
-                vector<string> toDelete;
-                for (const string& key: unknownCoords | views::keys) {
-                        auto& coord = unknownCoords[key];
-
-                        if (const auto* middle = std::get_if<MiddleCoord>(&coord)) {
-                                if (isCoordKnown(middle->relativeId2) &&
-                                        middle->relativeId1 != middle->relativeId2) {
-                                        addKnown(key,
-                                                (knownCoords[middle->relativeId1].x + knownCoords[middle->relativeId2].x) /2,
-                                                (knownCoords[middle->relativeId1].y + knownCoords[middle->relativeId2].y) /2);
-                                        toDelete.push_back(key);
-                                }
-                        } else if (const auto* relative = std::get_if<RelativeCoord>(&coord))
-                                if (isCoordKnown(relative->relativeId1)) {
-                                        addKnown(key,
-                                                knownCoords[relative->relativeId1].x + relative->x,
-                                                knownCoords[relative->relativeId1].y + relative->y);
-                                        toDelete.push_back(key);
-                                }
-                }
-                for (const string& key: toDelete) {
-                        unknownCoords.erase(key);
-                }
-                if (isCoordKnown(searchedId)) break;
-        }
+        items[id] = Position{x, y};
 }
 
 Position Coords::getCoords(const string& id) {
-        return knownCoords[id];
+        const auto& coord = items[id];
+        if (const auto* middle = std::get_if<MiddleCoord>(&coord)) {
+                auto [x1, y1] = getCoords(middle->relativeId1);
+                auto [x2, y2] = getCoords(middle->relativeId2);
+                return {(x1+x2)/2, (y1+y2)/2};
+        } if (const auto* relative = std::get_if<RelativeCoord>(&coord)) {
+                auto [x1, y1] = getCoords(relative->relativeId1);
+                return {x1 + relative->x, y1 + relative->y};
+        } if (const auto* position = std::get_if<Position>(&coord)) {
+                return {position->x, position->y};
+        }
+        return {-1, -1};
 }

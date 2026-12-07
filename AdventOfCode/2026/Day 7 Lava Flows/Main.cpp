@@ -67,13 +67,13 @@ RESULT_TYPE process(const string& filename) {
             string id1 = strtok(nullptr, " ");
             strtok(nullptr, " ");
             string id2 = strtok(nullptr, " ");
-            data.addUnknownMiddle(id, id1, id2);
+            data.addMiddle(id, id1, id2);
         } else {
             strtok(nullptr, " ");
             string realtiveId = strtok(nullptr, " ");
             int x = strtol(strtok(type.data(), ","), nullptr, 10);
             int y = strtol(strtok(nullptr, ","), nullptr, 10);
-            data.addUnknownRelative(id, x, y, realtiveId);
+            data.addRelative(id, x, y, realtiveId);
         }
     }
 
@@ -84,7 +84,6 @@ RESULT_TYPE process(const string& filename) {
     ////
     RESULT_TYPE result;
 
-    data.process();
     auto [x, y] = data.getCoords("SHOVEL");
     result = to_string(x)+","+to_string(y);
 
