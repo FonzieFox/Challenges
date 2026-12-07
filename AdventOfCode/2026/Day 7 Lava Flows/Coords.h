@@ -5,6 +5,10 @@
 #include <utility>
 #include <variant>
 #include <map>
+#include <iostream>
+#include <vector>
+
+
 
 using namespace std;
 
@@ -31,17 +35,20 @@ class Coords {
     >;
 
     map<string, CoordType> items;
+    map<string, string> duplicates;
     string searchedId;
 
     public:
-    Coords(string id) : searchedId(std::move(id)) {};
+    Coords(string id);
 
     void addMiddle(const string& id, const string &relativeId1, const string &relativeId2);
     void addRelative(const string& id, int x, int y, const string &relativeId);
     void addKnown(const string& id, int x, int y);
 
-    Position getCoords(const string& id);
+    void removeDuplicates();
 
+    Position getCoords(const string& id);
+    string getSearchedId() { return searchedId; };
 };
 
 

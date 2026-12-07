@@ -54,7 +54,7 @@ RESULT_TYPE process(const string& filename) {
 #endif
 
     string line;
-    Coords data("SHOVEL");
+    Coords data("SHOVEL"); //found by input analysis
     while (getline(fin, line)) {
         string id = strtok(line.data(), " ");
         strtok(nullptr, " ");
@@ -84,7 +84,9 @@ RESULT_TYPE process(const string& filename) {
     ////
     RESULT_TYPE result;
 
-    auto [x, y] = data.getCoords("SHOVEL");
+    data.removeDuplicates();
+
+    auto [x, y] = data.getCoords(data.getSearchedId());
     result = to_string(x)+","+to_string(y);
 
 #ifdef DEBUG
