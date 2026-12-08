@@ -61,13 +61,14 @@ RESULT_TYPE process(const string& filename) {
 
     getline(fin, line);
     strtok(line.data(), ":");
-    const int passStart = strtol(strtok(nullptr, " "), nullptr, 10);
+    const long long passStart = strtol(strtok(nullptr, " "), nullptr, 10);
 
     getline(fin, line);
     strtok(line.data(), ":");
-    const int passLen = strtol(strtok(nullptr, " "), nullptr, 10);
+    const long long passLen = strtol(strtok(nullptr, " "), nullptr, 10);
 
-    Passw data(seed , passStart-1, passLen);
+    //Passw data(seed , passStart-1, passLen);
+    Passw data(seed , passStart-1+100000000000000, passLen);
 
 #ifdef DEBUG
     cout << "> loaded file" << endl;

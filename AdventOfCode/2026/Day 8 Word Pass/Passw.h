@@ -1,25 +1,27 @@
 #ifndef DAY_8_WORD_PASS_PASSW_H
 #define DAY_8_WORD_PASS_PASSW_H
+
 #include <string>
 #include <vector>
+#include <deque>
+#include <cmath>
 
 using namespace std;
 
 class Passw {
-    int indexStart = 0;
-    int indexEnd = 1;
-    int shift = 2;
+    deque<char> passIn;
+    vector<char> passOut;
 
-    vector<char> pass;
+    long long passStart;
+    long long passLength;
 
-    int passStart;
-    int passLength;
-
-    void step();
-
+    long long stepBack(long long index) const;
+    char getLetter(long long index) const;
+    long long getStepStart(long long step) const;
+    long long getStep(long long index) const;
 
 public:
-    Passw(const string& pass, int passStart, int passLength);
+    Passw(const string& pass, long long passStart, long long passLength);
 
     void process();
     string getPass() const;
