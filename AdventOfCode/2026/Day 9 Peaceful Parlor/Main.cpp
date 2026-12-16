@@ -9,7 +9,7 @@
 
 #define RESULT_TYPE long long
 #define ERROR (-1)
-constexpr bool TEST = false;
+constexpr bool TEST = true;
 
 using namespace std;
 
