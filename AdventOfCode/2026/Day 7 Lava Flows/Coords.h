@@ -4,11 +4,8 @@
 #include <string>
 #include <utility>
 #include <variant>
-#include <map>
-#include <iostream>
 #include <vector>
-
-
+#include <map>
 
 using namespace std;
 
@@ -30,25 +27,27 @@ class Coords {
 
     using CoordType = variant<
         MiddleCoord,
-        RelativeCoord,
-        Position
+        RelativeCoord
     >;
 
-    map<string, CoordType> items;
-    map<string, string> duplicates;
+    map<string, CoordType> unknownCoords;
+    map<string, Position> knownCoords;
     string searchedId;
 
-    public:
-    Coords(string id);
+public:
+    Coords(string id) : searchedId(std::move(id)) {};
 
-    void addMiddle(const string& id, const string &relativeId1, const string &relativeId2);
-    void addRelative(const string& id, int x, int y, const string &relativeId);
+    void process();
+
+    void addUnknownMiddle(const string& id, const string &relativeId1, const string &relativeId2);
+    void addUnknownRelative(const string& id, int x, int y, const string &relativeId);
     void addKnown(const string& id, int x, int y);
+    void moveToKnown(const string& id, int x, int y);
 
-    void removeDuplicates();
+    bool isCoordKnown(const string& id) const;
 
     Position getCoords(const string& id);
-    string getSearchedId() { return searchedId; };
+
 };
 
 

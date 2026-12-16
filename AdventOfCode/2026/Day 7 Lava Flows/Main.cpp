@@ -54,7 +54,7 @@ RESULT_TYPE process(const string& filename) {
 #endif
 
     string line;
-    Coords data("SHOVEL"); //found by input analysis
+    Coords data("SHOVEL");
     while (getline(fin, line)) {
         string id = strtok(line.data(), " ");
         strtok(nullptr, " ");
@@ -67,13 +67,13 @@ RESULT_TYPE process(const string& filename) {
             string id1 = strtok(nullptr, " ");
             strtok(nullptr, " ");
             string id2 = strtok(nullptr, " ");
-            data.addMiddle(id, id1, id2);
+            data.addUnknownMiddle(id, id1, id2);
         } else {
             strtok(nullptr, " ");
             string realtiveId = strtok(nullptr, " ");
             int x = strtol(strtok(type.data(), ","), nullptr, 10);
             int y = strtol(strtok(nullptr, ","), nullptr, 10);
-            data.addRelative(id, x, y, realtiveId);
+            data.addUnknownRelative(id, x, y, realtiveId);
         }
     }
 
@@ -84,9 +84,8 @@ RESULT_TYPE process(const string& filename) {
     ////
     RESULT_TYPE result;
 
-    data.removeDuplicates();
-
-    auto [x, y] = data.getCoords(data.getSearchedId());
+    data.process();
+    auto [x, y] = data.getCoords("X");
     result = to_string(x)+","+to_string(y);
 
 #ifdef DEBUG
