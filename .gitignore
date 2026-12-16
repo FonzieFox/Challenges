@@ -1,16 +1,7 @@
-.OLD/Semestr1/*
-.OLD/Semestr2/*
-./Dante/*
-VM_dir_Linux_Dante/*
-*.png
 /**/.idea/*
-Dante
-/**/*.ova
 /**/__pycache__
-Angielski/
-.Praca_inzynierska/*
+/**/NOGIT_*
 
-/**/*wykład*/*
 
 CMakeCache.txt
 CMakeFiles
